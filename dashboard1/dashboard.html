@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-bg: linear-gradient(180deg, #4e73df 0%, #224abe 100%);
+            --sidebar-color: #fff;
+            --header-bg: #fff;
+            --content-bg: #f8f9fc;
+            --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: var(--content-bg);
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styling */
+        #sidebar {
+            position: fixed;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-color);
+            transition: var(--transition);
+            z-index: 1000;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem 1.5rem 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-header h3 {
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .sidebar-menu {
+            padding: 1.5rem 1rem;
+        }
+        
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        .sidebar-menu a {
+            color: var(--sidebar-color);
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            border-radius: 0.35rem;
+            transition: var(--transition);
+            font-weight: 400;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .sidebar-menu i {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-menu .badge {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .sidebar-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            margin: 1.5rem 0;
+        }
+        
+        /* Main Content */
+        #content {
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            padding: 1.5rem;
+        }
+        
+        /* Header */
+        .topbar {
+            background-color: var(--header-bg);
+            box-shadow: var(--card-shadow);
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.35rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .search-bar {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            border-radius: 2rem;
+            padding-left: 2.5rem;
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b7b9cc;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+            object-fit: cover;
+        }
+        
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 0.35rem;
+            box-shadow: var(--card-shadow);
+            width: 200px;
+            z-index: 1001;
+            margin-top: 0.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+        
+        .user-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .user-dropdown a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #5a5c69;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .user-dropdown a:hover {
+            background-color: #f8f9fc;
+        }
+        
+        .user-dropdown a i {
+            margin-right: 0.5rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .user-dropdown .dropdown-divider {
+            height: 1px;
+            background-color: #e3e6f0;
+            margin: 0.25rem 0;
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: #fff;
+            border-radius: 0.35rem;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.primary {
+            border-color: #4e73df;
+        }
+        
+        .stat-card.success {
+            border-color: #1cc88a;
+        }
+        
+        .stat-card.info {
+            border-color: #36b9cc;
+        }
+        
+        .stat-card.warning {
+            border-color: #f6c23e;
+        }
+        
+        .stat-card h6 {
+            color: #5a5c69;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card h2 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 0;
+        }
+        
+        .stat-card .icon {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            color: #dddfeb;
+            font-size: 2rem;
+        }
+        
+        /* Activity Card */
+        .activity-card {
+            background: #fff;
+            border-radius: 0.35rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            color: #4e73df;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e3e6f0;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .activity-icon.primary {
+            background: rgba(78, 115, 223, 0.2);
+            color: #4e73df;
+        }
+        
+        .activity-icon.success {
+            background: rgba(28, 200, 138, 0.2);
+            color: #1cc88a;
+        }
+        
+        .activity-icon.warning {
+            background: rgba(246, 194, 62, 0.2);
+            color: #f6c23e;
+        }
+        
+        .activity-content {
+            flex-grow: 1;
+        }
+        
+        .activity-content h6 {
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+        
+        .activity-content p {
+            color: #858796;
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+        
+        .activity-time {
+            color: #b7b9cc;
+            font-size: 0.8rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #sidebar {
+                margin-left: -280px;
+            }
+            
+            #content {
+                margin-left: 0;
+            }
+            
+            #sidebar.active {
+                margin-left: 0;
+            }
+            
+            #content.active {
+                margin-left: 280px;
+            }
+            
+            .toggle-btn {
+                display: block !important;
+            }
+            
+            .search-bar {
+                width: 200px;
+            }
+        }
+        
+        .toggle-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #4e73df;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>Admin Panel</h3>
+                <p>Welcome, Admin!</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <ul>
+                    <li>
+                        <a href="#" class="active">
+                            <i class="fas fa-fw fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-user"></i>
+                            Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-cog"></i>
+                            Settings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-chart-area"></i>
+                            Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-table"></i>
+                            Reports
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-divider"></div>
+                
+                <ul>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-inbox"></i>
+                            Messages
+                            <span class="badge bg-primary rounded-pill">5</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-bell"></i>
+                            Notifications
+                            <span class="badge bg-danger rounded-pill">9+</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-calendar"></i>
+                            Calendar
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-divider"></div>
+                
+                <ul>
+                    <li>
+                        <a href="#">
+                            <i class="fas fa-fw fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <!-- Top Navigation -->
+            <div class="topbar">
+                <button class="toggle-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" placeholder="Search...">
+                </div>
+                
+                <div class="user-info" id="userDropdownTrigger">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=4e73df&color=fff" alt="User">
+                    <div>
+                        <div class="fw-bold">Admin User</div>
+                        <div class="small text-muted">Administrator</div>
+                    </div>
+                    
+                    <!-- User Dropdown Menu -->
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#">
+                            <i class="fas fa-fw fa-user"></i>
+                            Edit Profile
+                        </a>
+                        <a href="#">
+                            <i class="fas fa-fw fa-cog"></i>
+                            Account Settings
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#">
+                            <i class="fas fa-fw fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="row">
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card primary">
+                        <h6>Users</h6>
+                        <h2>150</h2>
+                        <div class="icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card success">
+                        <h6>Posts</h6>
+                        <h2>75</h2>
+                        <div class="icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card info">
+                        <h6>Comments</h6>
+                        <h2>320</h2>
+                        <div class="icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="stat-card warning">
+                        <h6>Pending</h6>
+                        <h2>15</h2>
+                        <div class="icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activity Section -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="activity-card">
+                        <div class="card-header">
+                            Recent Activity
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="activity-item">
+                                <div class="activity-icon primary">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>New user registered</h6>
+                                    <p>John Doe just registered to the system</p>
+                                </div>
+                                <div class="activity-time">10 min ago</div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon success">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>New post added</h6>
+                                    <p>"How to improve your website UX" was published</p>
+                                </div>
+                                <div class="activity-time">45 min ago</div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon warning">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>Comment approved</h6>
+                                    <p>Jane Smith's comment was approved</p>
+                                </div>
+                                <div class="activity-time">1 hour ago</div>
+                            </div>
+                            
+                            <div class="activity-item">
+                                <div class="activity-icon primary">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6>System notification</h6>
+                                    <p>Server maintenance scheduled for tomorrow</p>
+                                </div>
+                                <div class="activity-time">3 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="activity-card">
+                        <div class="card-header">
+                            Quick Actions
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary btn-block mb-3">
+                                <i class="fas fa-plus me-2"></i> Add New Post
+                            </button>
+                            <button class="btn btn-success btn-block mb-3">
+                                <i class="fas fa-user-plus me-2"></i> Create User
+                            </button>
+                            <button class="btn btn-info btn-block mb-3">
+                                <i class="fas fa-chart-line me-2"></i> Generate Report
+                            </button>
+                            <button class="btn btn-warning btn-block">
+                                <i class="fas fa-cog me-2"></i> Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Toggle sidebar
+            $('.toggle-btn').click(function() {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+            
+            // Add active class to clicked menu item
+            $('.sidebar-menu a').click(function() {
+                $('.sidebar-menu a').removeClass('active');
+                $(this).addClass('active');
+            });
+            
+            // User dropdown functionality
+            $('#userDropdownTrigger').click(function(e) {
+                e.stopPropagation();
+                $('#userDropdown').toggleClass('active');
+            });
+            
+            // Close dropdown when clicking outside
+            $(document).click(function() {
+                $('#userDropdown').removeClass('active');
+            });
+            
+            // Prevent dropdown from closing when clicking inside it
+            $('#userDropdown').click(function(e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>
